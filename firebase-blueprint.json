@@ -1,0 +1,234 @@
+{
+  "entities": {
+    "Exchange": {
+      "title": "Exchange",
+      "description": "A Christmas gift exchange group configuration and metadata.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique shareable exchange group identifier.",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the gift exchange.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "budget": {
+          "type": "string",
+          "description": "Suggested gift budget.",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "eventDate": {
+          "type": "string",
+          "description": "Date and time description of the gift exchange.",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "location": {
+          "type": "string",
+          "description": "Location or venue of the exchange.",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "wishlistVisibility": {
+          "type": "string",
+          "enum": ["private", "public"],
+          "description": "Whether wishlists are only visible to the matched Secret Santa or to the whole group."
+        },
+        "adminPinHash": {
+          "type": "string",
+          "description": "SHA-256 hex digest of the organizer PIN for resetting participant PINs or editing settings.",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "participantCount": {
+          "type": "integer",
+          "description": "Total number of participants in the draw."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "budget",
+        "eventDate",
+        "location",
+        "wishlistVisibility",
+        "adminPinHash",
+        "participantCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Participant": {
+      "title": "Participant",
+      "description": "Public participant roster entry without Secret Santa match spoilers or raw PINs.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "exchangeId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "pinHash": {
+          "type": "string",
+          "description": "Empty string until claimed by participant; 64-char SHA-256 hex once set.",
+          "minLength": 0,
+          "maxLength": 64
+        },
+        "hasSubmittedWishes": {
+          "type": "boolean"
+        },
+        "hasRevealed": {
+          "type": "boolean"
+        },
+        "publicWishes": {
+          "type": "array",
+          "description": "Only populated when exchange wishlistVisibility is public."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "exchangeId",
+        "name",
+        "pinHash",
+        "hasSubmittedWishes",
+        "hasRevealed",
+        "publicWishes",
+        "updatedAt"
+      ]
+    },
+    "Assignment": {
+      "title": "Assignment",
+      "description": "Immutable Secret Santa pairing record for a single participant.",
+      "type": "object",
+      "properties": {
+        "exchangeId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "participantId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "receiverId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "receiverName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "myWishlistKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "receiverWishlistKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "exchangeId",
+        "participantId",
+        "receiverId",
+        "receiverName",
+        "myWishlistKey",
+        "receiverWishlistKey"
+      ]
+    },
+    "Wishlist": {
+      "title": "Wishlist",
+      "description": "A participant's 3 mandatory gift wishes stored under an unguessable wishlist key.",
+      "type": "object",
+      "properties": {
+        "exchangeId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "wishes": {
+          "type": "array",
+          "description": "Exactly 3 non-empty gift ideas."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "exchangeId",
+        "ownerName",
+        "wishes",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/exchanges/{exchangeId}": {
+      "schema": { "$ref": "#/entities/Exchange" },
+      "description": "Exchange metadata and event settings."
+    },
+    "/exchanges/{exchangeId}/participants/{participantId}": {
+      "schema": { "$ref": "#/entities/Participant" },
+      "description": "Participant list, PIN lock hash, and completion status."
+    },
+    "/exchanges/{exchangeId}/assignments/{participantId}": {
+      "schema": { "$ref": "#/entities/Assignment" },
+      "description": "Secret pairing mapping giver to receiver and wishlist keys."
+    },
+    "/exchanges/{exchangeId}/wishlists/{wishlistKey}": {
+      "schema": { "$ref": "#/entities/Wishlist" },
+      "description": "Participant 3-item wishlist keyed by unguessable key."
+    }
+  }
+}

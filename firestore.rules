@@ -1,0 +1,202 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSha256(val) {
+      return val is string && val.size() == 64 && val.matches('^[a-f0-9]{64}$');
+    }
+
+    function isValidPinHashField(val) {
+      return val is string && (val == '' || isValidSha256(val));
+    }
+
+    function isValidPublicWishes(listVal) {
+      return listVal is list && (
+        listVal.size() == 0 ||
+        (listVal.size() == 3 &&
+          listVal[0] is string && listVal[0].size() >= 1 && listVal[0].size() <= 160 &&
+          listVal[1] is string && listVal[1].size() >= 1 && listVal[1].size() <= 160 &&
+          listVal[2] is string && listVal[2].size() >= 1 && listVal[2].size() <= 160)
+      );
+    }
+
+    function isValidWishlistArray(listVal) {
+      return listVal is list &&
+        listVal.size() == 3 &&
+        listVal[0] is string && listVal[0].size() >= 1 && listVal[0].size() <= 160 &&
+        listVal[1] is string && listVal[1].size() >= 1 && listVal[1].size() <= 160 &&
+        listVal[2] is string && listVal[2].size() >= 1 && listVal[2].size() <= 160;
+    }
+
+    function isValidExchange(data, exchangeId) {
+      return data.keys().hasAll([
+          'id', 'title', 'budget', 'eventDate', 'location',
+          'wishlistVisibility', 'adminPinHash', 'participantCount',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'budget', 'eventDate', 'location',
+          'wishlistVisibility', 'adminPinHash', 'participantCount',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.id == exchangeId &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+        data.budget is string && data.budget.size() <= 60 &&
+        data.eventDate is string && data.eventDate.size() <= 60 &&
+        data.location is string && data.location.size() <= 100 &&
+        data.wishlistVisibility in ['private', 'public'] &&
+        isValidSha256(data.adminPinHash) &&
+        data.participantCount is int && data.participantCount >= 3 && data.participantCount <= 60 &&
+        data.createdAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidParticipant(data, exchangeId, participantId) {
+      return data.keys().hasAll([
+          'id', 'exchangeId', 'name', 'pinHash',
+          'hasSubmittedWishes', 'hasRevealed', 'publicWishes', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'exchangeId', 'name', 'pinHash',
+          'hasSubmittedWishes', 'hasRevealed', 'publicWishes', 'updatedAt'
+        ]) &&
+        data.id == participantId &&
+        data.exchangeId == exchangeId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 50 &&
+        isValidPinHashField(data.pinHash) &&
+        data.hasSubmittedWishes is bool &&
+        data.hasRevealed is bool &&
+        isValidPublicWishes(data.publicWishes) &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidAssignment(data, exchangeId, participantId) {
+      return data.keys().hasAll([
+          'exchangeId', 'participantId', 'receiverId', 'receiverName',
+          'myWishlistKey', 'receiverWishlistKey'
+        ]) &&
+        data.keys().hasOnly([
+          'exchangeId', 'participantId', 'receiverId', 'receiverName',
+          'myWishlistKey', 'receiverWishlistKey'
+        ]) &&
+        data.exchangeId == exchangeId &&
+        data.participantId == participantId &&
+        isValidId(data.receiverId) &&
+        data.receiverId != participantId &&
+        data.receiverName is string && data.receiverName.size() >= 1 && data.receiverName.size() <= 50 &&
+        isValidId(data.myWishlistKey) && data.myWishlistKey.size() >= 8 &&
+        isValidId(data.receiverWishlistKey) && data.receiverWishlistKey.size() >= 8 &&
+        data.myWishlistKey != data.receiverWishlistKey;
+    }
+
+    function isValidWishlist(data, exchangeId) {
+      return data.keys().hasAll(['exchangeId', 'ownerName', 'wishes', 'updatedAt']) &&
+        data.keys().hasOnly(['exchangeId', 'ownerName', 'wishes', 'updatedAt']) &&
+        data.exchangeId == exchangeId &&
+        data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 50 &&
+        isValidWishlistArray(data.wishes) &&
+        data.updatedAt == request.time;
+    }
+
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+
+    match /exchanges/{exchangeId} {
+      allow get: if isValidId(exchangeId);
+      allow list: if false;
+
+      allow create: if isValidId(exchangeId) &&
+        isValidExchange(incoming(), exchangeId) &&
+        incoming().createdAt == request.time;
+
+      allow update: if isValidId(exchangeId) &&
+        isValidExchange(incoming(), exchangeId) &&
+        incoming().id == existing().id &&
+        incoming().adminPinHash == existing().adminPinHash &&
+        incoming().participantCount == existing().participantCount &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'budget', 'eventDate', 'location', 'wishlistVisibility', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+
+      match /participants/{participantId} {
+        allow get: if isValidId(exchangeId) && isValidId(participantId);
+        allow list: if isValidId(exchangeId) && resource.data.exchangeId == exchangeId;
+
+        allow create: if isValidId(exchangeId) &&
+          isValidId(participantId) &&
+          isValidParticipant(incoming(), exchangeId, participantId) &&
+          existsAfter(/databases/$(database)/documents/exchanges/$(exchangeId)) &&
+          incoming().pinHash == '' &&
+          incoming().hasSubmittedWishes == false &&
+          incoming().hasRevealed == false &&
+          incoming().publicWishes.size() == 0;
+
+        allow update: if isValidId(exchangeId) &&
+          isValidId(participantId) &&
+          isValidParticipant(incoming(), exchangeId, participantId) &&
+          incoming().id == existing().id &&
+          incoming().exchangeId == existing().exchangeId &&
+          incoming().name == existing().name && (
+            (existing().pinHash == '' &&
+              isValidSha256(incoming().pinHash) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['pinHash', 'updatedAt'])) ||
+            (existing().pinHash != '' &&
+              incoming().pinHash == existing().pinHash &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'hasSubmittedWishes', 'hasRevealed', 'publicWishes', 'updatedAt'
+              ])) ||
+            (incoming().pinHash == '' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['pinHash', 'updatedAt']))
+          );
+
+        allow delete: if false;
+      }
+
+      match /assignments/{participantId} {
+        allow get: if isValidId(exchangeId) && isValidId(participantId);
+        allow list: if false;
+        allow create: if isValidId(exchangeId) &&
+          isValidId(participantId) &&
+          isValidAssignment(incoming(), exchangeId, participantId) &&
+          existsAfter(/databases/$(database)/documents/exchanges/$(exchangeId));
+        allow update, delete: if false;
+      }
+
+      match /wishlists/{wishlistKey} {
+        allow get: if isValidId(exchangeId) && isValidId(wishlistKey);
+        allow list: if false;
+        allow create: if isValidId(exchangeId) &&
+          isValidId(wishlistKey) &&
+          isValidWishlist(incoming(), exchangeId) &&
+          exists(/databases/$(database)/documents/exchanges/$(exchangeId));
+        allow update: if isValidId(exchangeId) &&
+          isValidId(wishlistKey) &&
+          isValidWishlist(incoming(), exchangeId) &&
+          incoming().exchangeId == existing().exchangeId &&
+          incoming().ownerName == existing().ownerName;
+        allow delete: if false;
+      }
+    }
+  }
+}
