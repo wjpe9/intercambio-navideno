@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#163A2B" stroke="#C6922C" stroke-width="2.5"/>
+  <!-- Sparkles -->
+  <circle cx="14" cy="15" r="2" fill="#F2D07D"/>
+  <circle cx="51" cy="17" r="1.7" fill="#F2D07D"/>
+  <!-- Bow loops -->
+  <path d="M32 21C27.5 14.5 19.5 14 19 19C18.5 23 26 23.5 32 22Z" fill="#E8BD5B" stroke="#C6922C" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M32 21C36.5 14.5 44.5 14 45 19C45.5 23 38 23.5 32 22Z" fill="#E8BD5B" stroke="#C6922C" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Gift box body -->
+  <rect x="16" y="29" width="32" height="22" rx="3.5" fill="#A62626"/>
+  <!-- Gift lid -->
+  <rect x="13" y="21" width="38" height="9" rx="3" fill="#BF3030"/>
+  <rect x="16" y="30" width="32" height="2" fill="#7C1919" fill-opacity="0.45"/>
+  <!-- Vertical gold ribbon -->
+  <rect x="28.5" y="21" width="7" height="30" fill="#E8BD5B"/>
+  <!-- Horizontal gold ribbon across box -->
+  <rect x="16" y="37" width="32" height="5" fill="#E8BD5B"/>
+  <!-- Bow center knot -->
+  <circle cx="32" cy="21" r="3.8" fill="#F4CF74" stroke="#B68222" stroke-width="1.4"/>
+</svg>

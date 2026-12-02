@@ -1,6 +1,6 @@
-# Intercambio Navideño
+# Intercambio Navideño — by wjpe
 
-Aplicación web diseñada para celulares y computadoras que permite organizar sorteos de intercambio navideño de forma rápida, privada y sin registros complicados.
+Aplicación web creada por **wjpe**, diseñada para celulares y computadoras para organizar sorteos de intercambio navideño de forma rápida, privada y sin registros complicados.
 
 ## ¿Cómo funciona?
 
@@ -30,7 +30,7 @@ Aplicación web diseñada para celulares y computadoras que permite organizar so
 ## Uso en local
 
 ```bash
-npm install
+npm install --legacy-peer-deps
 npm run dev
 ```
 

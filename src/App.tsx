@@ -267,7 +267,7 @@ export default function App() {
 
         <footer className="relative z-10 border-t border-[#E6DDD0] py-6 px-4 text-center text-xs text-[#5C635A]">
           <div className="max-w-4xl mx-auto">
-            <span>© 2026 Intercambio Navideño</span>
+            <span>© 2026 Intercambio Navideño · Creado por wjpe</span>
           </div>
         </footer>
       </div>

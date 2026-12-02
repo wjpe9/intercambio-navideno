@@ -59,7 +59,7 @@ export function HomeView({
         <div className="lg:col-span-7 flex flex-col justify-center">
           <div className="flex items-center gap-2 text-xs font-semibold text-[#A62626] mb-3">
             <WinterStarIcon className="w-3.5 h-3.5 text-[#C6922C]" />
-            <span>Edición Navideña · Celular y Web</span>
+            <span>Edición Navideña · wjpe</span>
           </div>
 
           <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#163A2B] leading-[1.12] tracking-tight text-balance mb-4">
@@ -141,7 +141,7 @@ export function HomeView({
               ) : (
                 <div className="w-full h-60 sm:h-72 lg:h-full flex flex-col items-center justify-center p-8 text-center bg-[#163A2B] text-[#FAF6F0]">
                   <Gift className="w-10 h-10 text-[#C6922C] mb-3" />
-                  <p className="font-display text-lg font-semibold">Intercambio Navideño</p>
+                  <p className="font-display text-lg font-semibold">Intercambio Navideño · wjpe</p>
                 </div>
               )}
             </div>
