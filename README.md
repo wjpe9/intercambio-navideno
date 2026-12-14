@@ -1,4 +1,4 @@
-# Intercambio Navideño — by wjpe
+# Intercambio Navideño - by wjpe
 
 Aplicación web creada por **wjpe**, diseñada para celulares y computadoras para organizar sorteos de intercambio navideño de forma rápida, privada y sin registros complicados.
 
